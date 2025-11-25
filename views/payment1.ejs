@@ -1,0 +1,486 @@
+<!-- backend/views/payment.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYMENT - AURA CORP</title>
+</head>
+<body>
+    <header>
+        <div class="logo"><img src="/images/logo.png" alt="AURA"><div class="brand">AURA CORP x WSTORE</div></div>
+        <nav class="nav">
+            <a href="/">[ HOME ]</a>
+            <a href="/store">[ ARSENAL ]</a>
+            <a href="/cart">[ CART ]</a>
+            <a href="/orders">[ ORDERS ]</a>
+            <% if (user.role === 'admin') { %><a href="/admin">[ CONTROL ]</a><% } %>
+            <span style="color: #00AA00; font-size: 12px;">👤 <%= user.email.split('@')[0] %></span>
+            <a href="/logout">[ LOGOUT ]</a>
+        </nav>
+    </header>
+    
+    <main>
+        <div class="payment-container">
+            <h1>>>> SECURE TRANSACTION <<<</h1>
+            
+            <div class="payment-total">
+                <div class="payment-amount">$<%= total.toFixed(2) %></div>
+                <div style="color: #00AA00; margin-top: 10px;">TOTAL COST</div>
+            </div>
+            
+            <h2 style="color: #FF2E63; margin-bottom: 20px; text-align: center;">SELECT CRYPTOCURRENCY</h2>
+            
+            <div class="crypto-grid">
+                <div class="crypto-option" onclick="selectCrypto(this, 'Bitcoin', 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh')">
+                    <div class="crypto-icon">₿</div>
+                    <div style="font-weight: 700; color: #00FF00;">BITCOIN</div>
+                </div>
+                <div class="crypto-option" onclick="selectCrypto(this, 'Ethereum', '0x742d35Cc6634C0532925a3b844Bc9e7595f28e0A')">
+                    <div class="crypto-icon">Ξ</div>
+                    <div style="font-weight: 700; color: #00FF00;">ETHEREUM</div>
+                </div>
+                <div class="crypto-option" onclick="selectCrypto(this, 'Monero', '42LyKJk4mJ9WZf8TvDmZ6VJw5cKB5pZFB6WgG7H2Xvj3GVhAPQQ7bP4LBDpqZ2Za')">
+                    <div class="crypto-icon">ɱ</div>
+                    <div style="font-weight: 700; color: #00FF00;">MONERO</div>
+                </div>
+                <div class="crypto-option" onclick="selectCrypto(this, 'USDT', '0x742d35Cc6634C0532925a3b844Bc9e7595f28e0A')">
+                    <div class="crypto-icon">₮</div>
+                    <div style="font-weight: 700; color: #00FF00;">USDT (TRC20)</div>
+                </div>
+            </div>
+            
+            <div id="address-display" style="display: none; margin-top: 30px;">
+                <h3 style="color: #FF2E63; margin-bottom: 10px;">SEND TO:</h3>
+                <div class="address-box" id="display-address"></div>
+                <button class="btn btn-small" onclick="copyAddress()">[ COPY ]</button>
+            </div>
+            
+            <form method="POST" action="/payment/verify" style="margin-top: 30px;">
+                <div class="form-group">
+                    <label>SELECT CRYPTO</label>
+                    <select name="crypto" id="crypto-select" required>
+                        <option value="">Choose payment method</option>
+                        <option value="Bitcoin">Bitcoin</option>
+                        <option value="Ethereum">Ethereum</option>
+                        <option value="Monero">Monero</option>
+                        <option value="USDT">USDT (TRC20)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>TELEGRAM ID</label>
+                    <input type="text" name="telegramId" placeholder="@username or numeric ID" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>TRANSACTION HASH</label>
+                    <input type="text" name="txHash" placeholder="Paste TX hash here" required>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%; font-size: 16px; padding: 16px;">>>> VERIFY & DELIVER <<<</button>
+            </form>
+        </div>
+    </main>
+    
+    <footer>© 2025 AURA CORP x WSTORE | Discretion Guaranteed</footer>
+    
+    <script>
+        function selectCrypto(el, name, address) {
+            document.querySelectorAll('.crypto-option').forEach(e => e.style.borderColor = '#00FF00');
+            el.style.borderColor = '#FF2E63';
+            document.getElementById('crypto-select').value = name;
+            document.getElementById('display-address').textContent = address;
+            document.getElementById('address-display').style.display = 'block';
+        }
+        
+        function copyAddress() {
+            const address = document.getElementById('display-address').textContent;
+            navigator.clipboard.writeText(address);
+            alert('✅ COPIED!');
+        }
+    </script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #FF2E63;
+            --secondary: #00FF00;
+            --accent: #FF00FF;
+            --bg: #0a0a0a;
+            --text: #00FF00;
+            --text-dim: #00AA00;
+        }
+        html, body {
+            width: 100%;
+            font-family: 'Courier New', monospace;
+            background: var(--bg);
+            color: var(--text);
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(255, 46, 99, 0.03), rgba(255, 46, 99, 0.03) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: -1;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+        header {
+            background: rgba(0, 0, 0, 0.95);
+            border-bottom: 3px solid var(--primary);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(255, 46, 99, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo img {
+            height: 50px;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+        .brand {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            letter-spacing: 2px;
+        }
+        .nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 2px solid var(--secondary);
+            padding: 8px 15px;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .nav a:hover,
+        .nav a.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+        main {
+            min-height: calc(100vh - 100px);
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .payment-container {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--primary);
+            padding: 40px;
+            border-radius: 2px;
+        }
+        .payment-total {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid var(--secondary);
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 2px;
+        }
+        .payment-amount {
+            font-size: 48px;
+            color: var(--secondary);
+            font-weight: 900;
+            text-shadow: 0 0 20px var(--secondary);
+        }
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .crypto-option {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid var(--secondary);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .crypto-option:hover {
+            background: rgba(255, 46, 99, 0.1);
+            border-color: var(--primary);
+        }
+        .crypto-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .address-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--secondary);
+            padding: 15px;
+            border-radius: 2px;
+            word-break: break-all;
+            font-size: 11px;
+            color: var(--secondary);
+            text-shadow: 0 0 5px var(--secondary);
+            margin-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: var(--secondary);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 5px var(--secondary);
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+        }
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: 2px solid var(--primary);
+            padding: 12px 20px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s;
+            box-shadow: 0 0 15px var(--primary);
+        }
+        .btn:hover {
+            box-shadow: 0 0 30px var(--primary);
+            transform: scale(1.05);
+        }
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 11px;
+        }
+        footer {
+            background: rgba(0, 0, 0, 0.95);
+            border-top: 2px solid var(--secondary);
+            padding: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 40px;
+        }
+    </style>
+</body>
+</html>
+
+---
+
+<!-- backend/views/orders.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORDERS - AURA CORP</title>
+</head>
+<body>
+    <header>
+        <div class="logo"><img src="/images/logo.png" alt="AURA"><div class="brand">AURA CORP x WSTORE</div></div>
+        <nav class="nav">
+            <a href="/">[ HOME ]</a>
+            <a href="/store">[ ARSENAL ]</a>
+            <a href="/cart">[ CART ]</a>
+            <a href="/orders" class="active">[ ORDERS ]</a>
+            <% if (user.role === 'admin') { %><a href="/admin">[ CONTROL ]</a><% } %>
+            <span style="color: #00AA00; font-size: 12px;">👤 <%= user.email.split('@')[0] %></span>
+            <a href="/logout">[ LOGOUT ]</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h1>>>> MISSION HISTORY <<<</h1>
+        
+        <% if (orders.length === 0) { %>
+            <p style="text-align: center; padding: 40px; color: #00AA00;">NO MISSIONS YET</p>
+        <% } else { %>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 40px;">
+                <thead>
+                    <tr style="background: rgba(0, 255, 0, 0.1); border-bottom: 2px solid #00FF00;">
+                        <th style="padding: 15px; text-align: left; color: #00FF00; font-size: 12px; text-transform: uppercase;">ID</th>
+                        <th style="padding: 15px; text-align: left; color: #00FF00; font-size: 12px; text-transform: uppercase;">AMOUNT</th>
+                        <th style="padding: 15px; text-align: left; color: #00FF00; font-size: 12px; text-transform: uppercase;">CRYPTO</th>
+                        <th style="padding: 15px; text-align: left; color: #00FF00; font-size: 12px; text-transform: uppercase;">STATUS</th>
+                        <th style="padding: 15px; text-align: left; color: #00FF00; font-size: 12px; text-transform: uppercase;">DATE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(order => { %>
+                        <tr style="border-bottom: 1px solid rgba(0, 255, 0, 0.2);">
+                            <td style="padding: 12px; color: #FF2E63; font-weight: bold;">#<%= order._id.toString().substr(0, 8) %></td>
+                            <td style="padding: 12px; color: #00FF00;">$<%= order.totalPrice %></td>
+                            <td style="padding: 12px; color: #FF00FF;"><%= order.cryptoType %></td>
+                            <td style="padding: 12px;"><span style="background: rgba(0, 255, 0, 0.2); color: #00FF00; padding: 4px 8px; border-radius: 2px;"><%= order.status %></span></td>
+                            <td style="padding: 12px; color: #00AA00;"><%= new Date(order.createdAt).toLocaleDateString() %></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        <% } %>
+    </main>
+    
+    <footer>© 2025 AURA CORP x WSTORE | Discretion Guaranteed</footer>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #FF2E63;
+            --secondary: #00FF00;
+            --accent: #FF00FF;
+            --bg: #0a0a0a;
+            --text: #00FF00;
+            --text-dim: #00AA00;
+        }
+        html, body {
+            width: 100%;
+            font-family: 'Courier New', monospace;
+            background: var(--bg);
+            color: var(--text);
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(255, 46, 99, 0.03), rgba(255, 46, 99, 0.03) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: -1;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+        header {
+            background: rgba(0, 0, 0, 0.95);
+            border-bottom: 3px solid var(--primary);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(255, 46, 99, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo img {
+            height: 50px;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+        .brand {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            letter-spacing: 2px;
+        }
+        .nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 2px solid var(--secondary);
+            padding: 8px 15px;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .nav a:hover,
+        .nav a.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+        main {
+            min-height: calc(100vh - 100px);
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 42px;
+            text-align: center;
+        }
+        footer {
+            background: rgba(0, 0, 0, 0.95);
+            border-top: 2px solid var(--secondary);
+            padding: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 40px;
+        }
+    </style>
+</body>
+</html>

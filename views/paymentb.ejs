@@ -1,0 +1,566 @@
+<!-- backend/views/payment.ejs - COMPLETE PAYMENT PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYMENT - AURA CORP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #FF2E63;
+            --secondary: #00FF00;
+            --accent: #FF00FF;
+            --bg: #0a0a0a;
+            --text: #00FF00;
+            --text-dim: #00AA00;
+        }
+        html, body {
+            width: 100%;
+            font-family: 'Courier New', monospace;
+            background: var(--bg);
+            color: var(--text);
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(255, 46, 99, 0.03), rgba(255, 46, 99, 0.03) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: -1;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+        header {
+            background: rgba(0, 0, 0, 0.95);
+            border-bottom: 3px solid var(--primary);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(255, 46, 99, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo img {
+            height: 50px;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+        .brand {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            letter-spacing: 2px;
+        }
+        .nav {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 2px solid var(--secondary);
+            padding: 8px 12px;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .nav a:hover,
+        .nav a.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+        main {
+            min-height: calc(100vh - 100px);
+            padding: 40px 20px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .payment-box {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--primary);
+            padding: 40px;
+            border-radius: 2px;
+        }
+        .payment-total {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid var(--secondary);
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 40px;
+            border-radius: 2px;
+        }
+        .payment-amount {
+            font-size: 48px;
+            color: var(--secondary);
+            font-weight: 900;
+            text-shadow: 0 0 20px var(--secondary);
+        }
+        .payment-label {
+            color: var(--text-dim);
+            margin-top: 10px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .crypto-option {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid var(--secondary);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .crypto-option:hover {
+            background: rgba(255, 46, 99, 0.1);
+            border-color: var(--primary);
+        }
+        .crypto-option.active {
+            background: rgba(255, 46, 99, 0.2);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+        }
+        .crypto-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .crypto-name {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .address-section {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--secondary);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 2px;
+            display: none;
+        }
+        .address-section.show {
+            display: block;
+        }
+        .address-label {
+            color: var(--secondary);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px var(--secondary);
+        }
+        .address-box {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--secondary);
+            padding: 15px;
+            border-radius: 2px;
+            word-break: break-all;
+            font-size: 11px;
+            color: var(--secondary);
+            text-shadow: 0 0 5px var(--secondary);
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        .copy-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: 2px solid var(--primary);
+            padding: 8px 16px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s;
+            box-shadow: 0 0 10px var(--primary);
+            width: 100%;
+        }
+        .copy-btn:hover {
+            box-shadow: 0 0 20px var(--primary);
+            transform: scale(1.05);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: var(--secondary);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 5px var(--secondary);
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+        }
+        input::placeholder {
+            color: #006600;
+        }
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: 2px solid var(--primary);
+            padding: 16px 32px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s;
+            box-shadow: 0 0 20px var(--primary);
+            width: 100%;
+        }
+        .submit-btn:hover {
+            box-shadow: 0 0 40px var(--primary);
+            transform: scale(1.02);
+        }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .success-message {
+            background: rgba(0, 255, 0, 0.2);
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 2px;
+            font-size: 12px;
+            display: none;
+        }
+        .success-message.show {
+            display: block;
+        }
+        .error-message {
+            background: rgba(255, 46, 99, 0.2);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 2px;
+            font-size: 12px;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            color: var(--secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .loading.show {
+            display: block;
+        }
+        footer {
+            background: rgba(0, 0, 0, 0.95);
+            border-top: 2px solid var(--secondary);
+            padding: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 40px;
+        }
+        .user-info {
+            color: #00AA00;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .divider {
+            border-top: 1px solid rgba(0, 255, 0, 0.2);
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="/images/logo.png" alt="AURA">
+            <div class="brand">AURA CORP x WSTORE</div>
+        </div>
+        <nav class="nav">
+            <a href="/">[ HOME ]</a>
+            <a href="/store">[ ARSENAL ]</a>
+            <a href="/cart">[ CART ]</a>
+            <a href="/orders">[ ORDERS ]</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/admin">[ CONTROL ]</a>
+            <% } %>
+            <span class="user-info">👤 <%= user.email.split('@')[0] %></span>
+            <a href="/logout">[ LOGOUT ]</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h1>>>> SECURE TRANSACTION <<<</h1>
+        
+        <div class="payment-box">
+            <div class="payment-total">
+                <div class="payment-amount">$<%= total.toFixed(2) %></div>
+                <div class="payment-label">TOTAL COST</div>
+            </div>
+            
+            <div class="success-message" id="successMsg">
+                ✅ PAYMENT VERIFIED - CHECK ORDERS
+            </div>
+            <div class="error-message" id="errorMsg"></div>
+            <div class="loading" id="loading">
+                ⏳ PROCESSING PAYMENT...
+            </div>
+            
+            <form id="paymentForm">
+                <!-- CRYPTO SELECTION -->
+                <h2>>>> SELECT CRYPTOCURRENCY <<<</h2>
+                <div class="crypto-grid">
+                    <div class="crypto-option" onclick="selectCrypto(this, 'Bitcoin', 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh')">
+                        <div class="crypto-icon">₿</div>
+                        <div class="crypto-name">BITCOIN</div>
+                    </div>
+                    <div class="crypto-option" onclick="selectCrypto(this, 'Ethereum', '0x742d35Cc6634C0532925a3b844Bc9e7595f28e0A')">
+                        <div class="crypto-icon">Ξ</div>
+                        <div class="crypto-name">ETHEREUM</div>
+                    </div>
+                    <div class="crypto-option" onclick="selectCrypto(this, 'Monero', '42LyKJk4mJ9WZf8TvDmZ6VJw5cKB5pZFB6WgG7H2Xvj3GVhAPQQ7bP4LBDpqZ2Za')">
+                        <div class="crypto-icon">ɱ</div>
+                        <div class="crypto-name">MONERO</div>
+                    </div>
+                    <div class="crypto-option" onclick="selectCrypto(this, 'USDT', '0x742d35Cc6634C0532925a3b844Bc9e7595f28e0A')">
+                        <div class="crypto-icon">₮</div>
+                        <div class="crypto-name">USDT (TRC20)</div>
+                    </div>
+                </div>
+                
+                <input type="hidden" name="crypto" id="cryptoSelect" required>
+                
+                <!-- WALLET ADDRESS DISPLAY -->
+                <div class="address-section" id="addressSection">
+                    <div class="address-label">>>> SEND PAYMENT TO THIS ADDRESS <<<</div>
+                    <div class="address-box" id="addressBox"></div>
+                    <button type="button" class="copy-btn" onclick="copyAddress()">[ COPY ADDRESS ]</button>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <!-- TELEGRAM VERIFICATION -->
+                <h2>>>> VERIFICATION <<<</h2>
+                
+                <div class="form-group">
+                    <label>TELEGRAM ID OR USERNAME</label>
+                    <input type="text" name="telegramId" id="telegramId" placeholder="@username or numeric ID" required>
+                    <small style="color: #00AA00; font-size: 10px; margin-top: 5px; display: block;">Get your ID from @userinfobot on Telegram</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>TRANSACTION HASH (TX HASH)</label>
+                    <input type="text" name="txHash" id="txHash" placeholder="Paste transaction hash here" required>
+                    <small style="color: #00AA00; font-size: 10px; margin-top: 5px; display: block;">Find in your wallet or block explorer</small>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <!-- SUBMIT BUTTON -->
+                <button type="submit" class="submit-btn">[ >>> VERIFY & DELIVER <<< ]</button>
+            </form>
+        </div>
+    </main>
+    
+    <footer>© 2025 AURA CORP x WSTORE | Military-Grade Security Tools | Crypto Payments Only | Discretion Guaranteed</footer>
+    
+    <script>
+        // Crypto addresses mapping
+        const cryptoAddresses = {
+            'Bitcoin': 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+            'Ethereum': '0x742d35Cc6634C0532925a3b844Bc9e7595f28e0A',
+            'Monero': '42LyKJk4mJ9WZf8TvDmZ6VJw5cKB5pZFB6WgG7H2Xvj3GVhAPQQ7bP4LBDpqZ2Za',
+            'USDT': '0x742d35Cc6634C0532925a3b844Bc9e7595f28e0A'
+        };
+        
+        // Select cryptocurrency
+        function selectCrypto(element, name, address) {
+            // Remove active from all
+            document.querySelectorAll('.crypto-option').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Add active to selected
+            element.classList.add('active');
+            
+            // Set hidden input
+            document.getElementById('cryptoSelect').value = name;
+            
+            // Show address
+            document.getElementById('addressBox').textContent = address;
+            document.getElementById('addressSection').classList.add('show');
+            
+            console.log(`✅ Selected: ${name}`);
+        }
+        
+        // Copy address to clipboard
+        function copyAddress() {
+            const address = document.getElementById('addressBox').textContent;
+            if (!address) {
+                alert('❌ SELECT CRYPTOCURRENCY FIRST');
+                return;
+            }
+            
+            navigator.clipboard.writeText(address).then(() => {
+                alert('✅ ADDRESS COPIED TO CLIPBOARD');
+            }).catch(err => {
+                alert('❌ FAILED TO COPY ADDRESS');
+                console.error(err);
+            });
+        }
+        
+        // Handle form submission
+        document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const crypto = document.getElementById('cryptoSelect').value;
+            const telegramId = document.getElementById('telegramId').value;
+            const txHash = document.getElementById('txHash').value;
+            
+            // Validation
+            if (!crypto) {
+                showError('❌ SELECT CRYPTOCURRENCY');
+                return;
+            }
+            if (!telegramId) {
+                showError('❌ ENTER TELEGRAM ID');
+                return;
+            }
+            if (!txHash) {
+                showError('❌ ENTER TRANSACTION HASH');
+                return;
+            }
+            
+            // Show loading
+            showLoading(true);
+            hideMessages();
+            
+            try {
+                const response = await fetch('/payment/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        crypto,
+                        telegramId,
+                        txHash
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess(data.message);
+                    setTimeout(() => {
+                        window.location.href = '/orders';
+                    }, 2000);
+                } else {
+                    showError(data.message || '❌ PAYMENT VERIFICATION FAILED');
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                showError('❌ ERROR: ' + err.message);
+            } finally {
+                showLoading(false);
+            }
+        });
+        
+        // Helper functions
+        function showSuccess(msg) {
+            const el = document.getElementById('successMsg');
+            el.textContent = msg || '✅ PAYMENT VERIFIED - CHECK ORDERS';
+            el.classList.add('show');
+        }
+        
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg || '❌ ERROR';
+            el.classList.add('show');
+        }
+        
+        function showLoading(show) {
+            const el = document.getElementById('loading');
+            if (show) {
+                el.classList.add('show');
+            } else {
+                el.classList.remove('show');
+            }
+        }
+        
+        function hideMessages() {
+            document.getElementById('successMsg').classList.remove('show');
+            document.getElementById('errorMsg').classList.remove('show');
+        }
+        
+        console.log('✅ Payment page loaded');
+    </script>
+</body>
+</html>

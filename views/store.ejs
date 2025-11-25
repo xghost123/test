@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARSENAL - AURA CORP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #FF2E63;
+            --secondary: #00FF00;
+            --accent: #FF00FF;
+            --dark-bg: #0f0f1e;
+            --card-bg: #1a1a2e;
+            --text: #e0e0e0;
+            --text-dim: #a0a0a0;
+            --glow: 0 0 20px rgba(255, 46, 99, 0.4);
+            --glow-accent: 0 0 30px rgba(255, 46, 99, 0.6);
+        }
+        
+        html, body {
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1a3e 100%);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 46, 99, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: backgroundShift 15s ease infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+        
+        header {
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--primary);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--glow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: scale(1.05);
+        }
+        
+        .logo img {
+            height: 50px;
+            filter: drop-shadow(0 0 10px var(--primary));
+            transition: all 0.3s ease;
+        }
+        
+        .logo img:hover {
+            filter: drop-shadow(0 0 20px var(--primary)) brightness(1.2);
+        }
+        
+        .brand {
+            font-size: 20px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        /* Enhanced navigation styles */
+        .nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 2px solid var(--secondary);
+            padding: 10px 16px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 15, 30, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 46, 99, 0.3), transparent);
+            transition: left 0.6s ease;
+            z-index: -1;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            border-color: var(--primary);
+            color: white;
+            box-shadow: var(--glow-accent);
+            transform: translateY(-2px);
+            background: rgba(255, 46, 99, 0.1);
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 46, 99, 0.2);
+            box-shadow: 0 0 15px rgba(255, 46, 99, 0.5);
+        }
+
+        .nav-icon {
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-btn:hover .nav-icon {
+            transform: scale(1.2);
+        }
+
+        .nav-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 900;
+            box-shadow: 0 0 8px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 8px 12px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            border-radius: 20px;
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .user-icon {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            border-color: #ff4444;
+            color: #ff8888;
+        }
+
+        .logout-btn:hover {
+            border-color: #ff0000;
+            color: white;
+            background: rgba(255, 0, 0, 0.1);
+        }
+        
+        main {
+            min-height: calc(100vh - 100px);
+            padding: 60px 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 60px;
+            font-weight: 900;
+            animation: titlePulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes titlePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.8), rgba(30, 30, 50, 0.8));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 46, 99, 0.2);
+            padding: 30px 25px;
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 46, 99, 0.2) 0%, transparent 70%);
+            transition: all 0.6s ease;
+        }
+        
+        .card:hover::before {
+            top: -30%;
+            right: -30%;
+        }
+        
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--glow-accent);
+            transform: translateY(-15px) scale(1.02);
+        }
+        
+        .card-icon {
+            font-size: 56px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .card:hover .card-icon {
+            transform: scale(1.2) rotate(10deg);
+            animation: none;
+        }
+        
+        .card-name {
+            color: var(--primary);
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-size: 16px;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-price {
+            color: var(--secondary);
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-desc {
+            color: var(--text-dim);
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 1px;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(255, 46, 99, 0.3);
+            width: 100%;
+            z-index: 1;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 46, 99, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.2), rgba(255, 46, 99, 0.2));
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-size: 13px;
+            text-transform: uppercase;
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0, 255, 0, 0.3);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .notification.show {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                transform: translateX(400px) scale(0.9);
+                opacity: 0;
+            }
+            to { 
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from { 
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+            to { 
+                transform: translateX(400px) scale(0.9);
+                opacity: 0;
+            }
+        }
+        
+        footer {
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid var(--primary);
+            padding: 40px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 80px;
+            box-shadow: var(--glow);
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 32px;
+                margin-bottom: 40px;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .card-icon {
+                font-size: 40px;
+            }
+            
+            .notification {
+                bottom: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                font-size: 11px;
+            }
+            
+            header {
+                padding: 15px 20px;
+            }
+            
+            /* Mobile responsive improvements for navigation */
+            .nav {
+                gap: 8px;
+            }
+            
+            .nav-btn {
+                padding: 8px 12px;
+                font-size: 10px;
+            }
+            
+            .nav-text {
+                display: none;
+            }
+            
+            .nav-icon {
+                font-size: 16px;
+            }
+            
+            .user-info .user-name {
+                display: none;
+            }
+        }
+        
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="/images/logo.png" alt="AURA">
+            <div class="brand">AURA CORP</div>
+        </div>
+        <nav class="nav">
+            <a href="/" class="nav-btn">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text">HOME</span>
+            </a>
+            <a href="/store" class="nav-btn active">
+                <span class="nav-icon">⚡</span>
+                <span class="nav-text">ARSENAL</span>
+            </a>
+            <a href="/cart" class="nav-btn">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">CART</span>
+                <% if (cart && cart.length > 0) { %>
+                    <span class="cart-badge"><%= cart.length %></span>
+                <% } %>
+            </a>
+            <a href="/orders" class="nav-btn">
+                <span class="nav-icon">📦</span>
+                <span class="nav-text">ORDERS</span>
+            </a>
+            <% if (user.role === 'admin') { %>
+                <a href="/admin" class="nav-btn">
+                    <span class="nav-icon">🔧</span>
+                    <span class="nav-text">CONTROL</span>
+                </a>
+            <% } %>
+            <div class="user-info">
+                <span class="user-icon">👤</span>
+                <span class="user-name"><%= user.email.split('@')[0] %></span>
+            </div>
+            <a href="/logout" class="nav-btn logout-btn">
+                <span class="nav-icon">🚪</span>
+                <span class="nav-text">EXIT</span>
+            </a>
+        </nav>
+    </header>
+    
+    <main>
+        <h1>✨ TACTICAL ARSENAL ✨</h1>
+        
+        <div class="products-grid">
+            <% products.forEach(product => { %>
+                <div class="card">
+                    <div class="card-icon"><%= product.icon %></div>
+                    <div class="card-name"><%= product.name %></div>
+                    <div class="card-desc"><%= product.description || 'Premium tactical tool' %></div>
+                    <div class="card-price">$<%= product.price %></div>
+                    <button 
+                        class="btn" 
+                        onclick="addToCart('<%= product._id %>', '<%= product.name %>', '<%= product.price %>')"
+                    >
+                        ✨ ADD TO LOADOUT ✨
+                    </button>
+                </div>
+            <% }); %>
+        </div>
+    </main>
+    
+    <div class="notification" id="notification"></div>
+    
+    <footer>
+        © 2025 AURA CORP x WSTORE | Premium Tactical Arsenal | Crypto Payments | Discretion Guaranteed
+    </footer>
+    
+    <script>
+        async function addToCart(productId, name, price) {
+            try {
+                const response = await fetch('/cart/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        productId,
+                        name,
+                        price: parseFloat(price)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(`✨ ${name} ADDED (${data.cartCount} items)`);
+                    // Update cart badge if it exists
+                    const cartBadge = document.querySelector('.cart-badge');
+                    if (cartBadge) {
+                        cartBadge.textContent = data.cartCount;
+                    } else if (data.cartCount > 0) {
+                        // Create cart badge if it doesn't exist
+                        const cartBtn = document.querySelector('a[href="/cart"]');
+                        const badge = document.createElement('span');
+                        badge.className = 'cart-badge';
+                        badge.textContent = data.cartCount;
+                        cartBtn.appendChild(badge);
+                    }
+                    console.log('✅ Added to cart:', name);
+                } else {
+                    showNotification(`❌ ERROR: ${data.message}`);
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                showNotification('❌ ERROR ADDING TO LOADOUT');
+            }
+        }
+        
+        function showNotification(msg) {
+            const notif = document.getElementById('notification');
+            notif.textContent = msg;
+            notif.classList.add('show');
+            
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 3500);
+        }
+        
+        // Set active state based on current page
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const navButtons = document.querySelectorAll('.nav-btn');
+            
+            navButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('href') === currentPath) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Special case for home page
+            if (currentPath === '/' || currentPath === '/home') {
+                document.querySelector('a[href="/"]').classList.add('active');
+            }
+        });
+        
+        console.log('✅ Modern store loaded');
+    </script>
+</body>
+</html>

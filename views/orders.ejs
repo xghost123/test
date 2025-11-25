@@ -1,0 +1,322 @@
+<!-- backend/views/orders.ejs - MODERN FLUFFY DESIGN -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORDERS - AURA CORP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #FF2E63;
+            --secondary: #00FF00;
+            --accent: #FF00FF;
+            --dark-bg: #0f0f1e;
+            --card-bg: #1a1a2e;
+            --text: #e0e0e0;
+            --text-dim: #a0a0a0;
+            --glow: 0 0 20px rgba(255, 46, 99, 0.4);
+        }
+        
+        html, body {
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1a3e 100%);
+            color: var(--text);
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 46, 99, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        header {
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--primary);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--glow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo img {
+            height: 50px;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+        
+        .brand {
+            font-size: 20px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 2px solid var(--secondary);
+            padding: 8px 16px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+        
+        .nav a:hover::before,
+        .nav a.active::before {
+            left: 0;
+        }
+        
+        .nav a:hover,
+        .nav a.active {
+            border-color: var(--primary);
+            color: white;
+            box-shadow: var(--glow);
+        }
+        
+        main {
+            min-height: calc(100vh - 100px);
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .order-card {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.8), rgba(30, 30, 50, 0.8));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 46, 99, 0.3);
+            padding: 25px;
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .order-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px var(--glow);
+            transform: translateY(-10px);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .order-id {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.4);
+        }
+        
+        .status-confirmed {
+            background: rgba(0, 255, 0, 0.2);
+            color: var(--secondary);
+            border: 1px solid rgba(0, 255, 0, 0.4);
+        }
+        
+        .status-verified {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+        }
+        
+        .order-details {
+            color: var(--text-dim);
+            font-size: 12px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 46, 99, 0.1);
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .detail-label {
+            color: var(--secondary);
+            font-weight: 700;
+        }
+        
+        .detail-value {
+            color: var(--text);
+            font-weight: 700;
+        }
+        
+        .order-items {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-dim);
+            font-size: 18px;
+        }
+        
+        footer {
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid var(--primary);
+            padding: 40px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 80px;
+        }
+        
+        @media (max-width: 768px) {
+            main { padding: 40px 20px; }
+            .orders-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="/images/logo.png" alt="AURA">
+            <div class="brand">AURA CORP</div>
+        </div>
+        <nav class="nav">
+            <a href="/">[ HOME ]</a>
+            <a href="/store">[ ARSENAL ]</a>
+            <a href="/cart">[ CART ]</a>
+            <a href="/orders" class="active">[ ORDERS ]</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/admin">[ CONTROL ]</a>
+            <% } %>
+            <span style="color: var(--secondary); font-size: 12px; font-weight: 700; text-transform: uppercase;">👤 <%= user.email.split('@')[0] %></span>
+            <a href="/logout">[ EXIT ]</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h1>✨ YOUR ORDERS ✨</h1>
+        
+        <% if (orders.length === 0) { %>
+            <div class="empty-message">📦 No orders yet. Start building your arsenal!</div>
+        <% } else { %>
+            <div class="orders-grid">
+                <% orders.forEach(order => { %>
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-id">#<%= order._id.toString().substring(0, 8).toUpperCase() %></div>
+                            <span class="status-badge status-<%= order.status %>"><%= order.status.toUpperCase() %></span>
+                        </div>
+                        
+                        <div class="order-details">
+                            <div class="detail-row">
+                                <span class="detail-label">AMOUNT:</span>
+                                <span class="detail-value">$<%= order.totalPrice.toFixed(2) %></span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">CRYPTO:</span>
+                                <span class="detail-value"><%= order.cryptoType %></span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">DATE:</span>
+                                <span class="detail-value"><%= new Date(order.createdAt).toLocaleDateString() %></span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-items">
+                            <% order.items.forEach(item => { %>
+                                <div>✓ <%= item.name %> - $<%= item.price.toFixed(2) %></div>
+                            <% }); %>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </main>
+    
+    <footer>© 2025 AURA CORP x WSTORE | Premium Tactical Arsenal | Crypto Payments | Discretion Guaranteed</footer>
+</body>
+</html>

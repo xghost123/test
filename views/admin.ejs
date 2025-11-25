@@ -1,0 +1,252 @@
+<!-- backend/views/admin.ejs - MODERN FLUFFY DESIGN -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN - AURA CORP</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="/images/logo.png" alt="AURA">
+            <div class="brand">AURA CORP</div>
+        </div>
+        <nav class="nav">
+            <a href="/">[ HOME ]</a>
+            <a href="/store">[ ARSENAL ]</a>
+            <a href="/orders">[ ORDERS ]</a>
+            <a href="/admin" class="active">[ CONTROL ]</a>
+            <span style="color: var(--secondary); font-size: 12px; font-weight: 700; text-transform: uppercase;">👤 ADMIN</span>
+            <a href="/logout">[ EXIT ]</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h1>⚙️ ADMIN CONTROL PANEL ⚙️</h1>
+        
+        <!-- STATS -->
+        <div class="admin-grid">
+            <div class="stat-card">
+                <div class="stat-value"><%= stats.totalOrders %></div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">$<%= stats.totalRevenue %></div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value"><%= stats.totalProducts %></div>
+                <div class="stat-label">Tools Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value"><%= stats.pendingVerification %></div>
+                <div class="stat-label">Pending Verification</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value"><%= stats.verifiedOrders %></div>
+                <div class="stat-label">Verified Orders</div>
+            </div>
+        </div>
+        
+        <!-- ADD PRODUCT FORM -->
+        <div class="section">
+            <h2 class="section-title">✨ ADD NEW TOOL ✨</h2>
+            
+            <div class="form-container">
+                <form id="addProductForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>TOOL NAME</label>
+                            <input type="text" name="name" placeholder="Enter tool name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>PRICE ($)</label>
+                            <input type="number" name="price" placeholder="29.99" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>CATEGORY</label>
+                            <select name="category" required>
+                                <option value="">Select category</option>
+                                <option value="network">Network Tools</option>
+                                <option value="security">Security</option>
+                                <option value="forensics">Forensics</option>
+                                <option value="utilities">Utilities</option>
+                                <option value="premium">Premium</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>EMOJI ICON</label>
+                            <input type="text" name="icon" id="iconInput" placeholder="🔧" maxlength="2" required>
+                            <div class="emoji-picker">
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🔧</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🛡️</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">⚙️</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🚀</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">💎</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🔐</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">⚡</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🌐</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🎯</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">💼</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🔍</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🎲</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🧠</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">💻</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">📊</button>
+                                <button type="button" class="emoji-btn" onclick="setIcon(this)">🎪</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>DESCRIPTION</label>
+                            <textarea name="description" placeholder="Describe this tool..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">✨ ADD TOOL ✨</button>
+                        <button type="reset" class="btn btn-secondary">CLEAR</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- PRODUCTS LIST -->
+        <div class="section">
+            <h2 class="section-title">📦 TOOLS INVENTORY</h2>
+            
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>ICON</th>
+                        <th>NAME</th>
+                        <th>PRICE</th>
+                        <th>CATEGORY</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% products.forEach(product => { %>
+                        <tr>
+                            <td><%= product.icon %></td>
+                            <td><strong><%= product.name %></strong></td>
+                            <td>$<%= product.price.toFixed(2) %></td>
+                            <td><%= product.category %></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="edit-btn" onclick="editProduct('<%= product._id %>')">EDIT</button>
+                                    <button class="delete-btn" onclick="deleteProduct('<%= product._id %>', '<%= product.name %>')">DELETE</button>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- ORDERS LIST -->
+        <div class="section">
+            <h2 class="section-title">📋 RECENT ORDERS</h2>
+            
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>ORDER ID</th>
+                        <th>USER</th>
+                        <th>AMOUNT</th>
+                        <th>STATUS</th>
+                        <th>DATE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.slice(0, 10).forEach(order => { %>
+                        <tr>
+                            <td><strong>#<%= order._id.toString().substring(0, 8).toUpperCase() %></strong></td>
+                            <td><%= order.userId ? 'Customer' : 'N/A' %></td>
+                            <td>$<%= order.totalPrice.toFixed(2) %></td>
+                            <td>
+                                <span style="color: <%= order.status === 'verified' ? 'var(--secondary)' : order.status === 'confirmed' ? '#ffc107' : '#ff9800' %>; font-weight: 700;">
+                                    <%= order.status.toUpperCase() %>
+                                </span>
+                            </td>
+                            <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    
+    <footer>© 2025 AURA CORP x WSTORE | Admin Control Panel | All Rights Reserved</footer>
+    
+    <script>
+        function setIcon(btn) {
+            event.preventDefault();
+            const icon = btn.textContent;
+            document.getElementById('iconInput').value = icon;
+        }
+        
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.querySelector('input[name="name"]').value,
+                price: parseFloat(document.querySelector('input[name="price"]').value),
+                icon: document.querySelector('input[name="icon"]').value,
+                category: document.querySelector('select[name="category"]').value,
+                description: document.querySelector('textarea[name="description"]').value
+            };
+            
+            try {
+                const response = await fetch('/admin/product/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✨ TOOL ADDED SUCCESSFULLY');
+                    document.getElementById('addProductForm').reset();
+                    location.reload();
+                } else {
+                    alert('❌ ERROR: ' + data.message);
+                }
+            } catch (err) {
+                alert('❌ ERROR: ' + err.message);
+            }
+        });
+        
+        async function deleteProduct(productId, productName) {
+            if (!confirm(`Delete "${productName}"?`)) return;
+            
+            try {
+                const response = await fetch(`/admin/product/delete/${productId}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✨ TOOL DELETED');
+                    location.reload();
+                } else {
+                    alert('❌ ERROR: ' + data.message);
+                }
+            } catch (err) {
+                alert('❌ ERROR: ' + err.message);
+            }
+        }
+        
+        function editProduct(productId) {
+            alert('Edit functionality coming soon!');
+        }
+    </script>
+</body>
+</html>

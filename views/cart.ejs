@@ -1,0 +1,389 @@
+<!-- backend/views/cart.ejs - MODERN FLUFFY DESIGN -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CART - AURA CORP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #FF2E63;
+            --secondary: #00FF00;
+            --accent: #FF00FF;
+            --dark-bg: #0f0f1e;
+            --card-bg: #1a1a2e;
+            --text: #e0e0e0;
+            --text-dim: #a0a0a0;
+            --glow: 0 0 20px rgba(255, 46, 99, 0.4);
+        }
+        
+        html, body {
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1a3e 100%);
+            color: var(--text);
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 46, 99, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        header {
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--primary);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--glow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo img {
+            height: 50px;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+        
+        .brand {
+            font-size: 20px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 2px solid var(--secondary);
+            padding: 8px 16px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+        
+        .nav a:hover::before,
+        .nav a.active::before {
+            left: 0;
+        }
+        
+        .nav a:hover,
+        .nav a.active {
+            border-color: var(--primary);
+            color: white;
+            box-shadow: var(--glow);
+        }
+        
+        main {
+            min-height: calc(100vh - 100px);
+            padding: 60px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .cart-container {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.8), rgba(30, 30, 50, 0.8));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 46, 99, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(255, 46, 99, 0.2);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+        
+        thead {
+            background: rgba(255, 46, 99, 0.1);
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            color: var(--secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 46, 99, 0.1);
+            color: var(--text);
+            font-size: 14px;
+        }
+        
+        tbody tr:hover {
+            background: rgba(255, 46, 99, 0.05);
+        }
+        
+        .item-name {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .item-price {
+            color: var(--secondary);
+            font-weight: 700;
+        }
+        
+        .remove-btn {
+            background: rgba(255, 46, 99, 0.2);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 15px var(--primary);
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+            font-size: 16px;
+        }
+        
+        .summary {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid rgba(0, 255, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: right;
+            margin-bottom: 30px;
+        }
+        
+        .summary-label {
+            color: var(--text-dim);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .summary-total {
+            color: var(--secondary);
+            font-size: 32px;
+            font-weight: 900;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            padding: 14px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 1px;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 46, 99, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(255, 46, 99, 0.5);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+        
+        footer {
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid var(--primary);
+            padding: 40px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 80px;
+        }
+        
+        @media (max-width: 768px) {
+            main { padding: 40px 20px; }
+            .cart-container { padding: 20px; }
+            table { font-size: 12px; }
+            th, td { padding: 10px; }
+            .actions { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="/images/logo.png" alt="AURA">
+            <div class="brand">AURA CORP</div>
+        </div>
+        <nav class="nav">
+            <a href="/">[ HOME ]</a>
+            <a href="/store">[ ARSENAL ]</a>
+            <a href="/cart" class="active">[ CART ]</a>
+            <a href="/orders">[ ORDERS ]</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/admin">[ CONTROL ]</a>
+            <% } %>
+            <span style="color: var(--secondary); font-size: 12px; font-weight: 700; text-transform: uppercase;">👤 <%= user.email.split('@')[0] %></span>
+            <a href="/logout">[ EXIT ]</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h1>✨ YOUR LOADOUT ✨</h1>
+        
+        <div class="cart-container">
+            <% if (cart.length === 0) { %>
+                <div class="empty-message">🛒 Your cart is empty. Browse the arsenal!</div>
+            <% } else { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ITEM</th>
+                            <th>PRICE</th>
+                            <th>QTY</th>
+                            <th>SUBTOTAL</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% cart.forEach((item, index) => { %>
+                            <tr>
+                                <td class="item-name"><%= item.name %></td>
+                                <td class="item-price">$<%= item.price.toFixed(2) %></td>
+                                <td><%= item.quantity || 1 %></td>
+                                <td class="item-price">$<%= (item.price * (item.quantity || 1)).toFixed(2) %></td>
+                                <td>
+                                    <button class="remove-btn" onclick="removeItem(<%= index %>)">REMOVE</button>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+                
+                <div class="summary">
+                    <div class="summary-label">TOTAL LOADOUT VALUE</div>
+                    <div class="summary-total">$<%= total.toFixed(2) %></div>
+                </div>
+                
+                <div class="actions">
+                    <a href="/store" class="btn btn-secondary">← CONTINUE SHOPPING</a>
+                    <a href="/payment" class="btn btn-primary">✨ PROCEED TO PAYMENT ✨</a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+    
+    <footer>© 2025 AURA CORP x WSTORE | Premium Tactical Arsenal | Crypto Payments | Discretion Guaranteed</footer>
+    
+    <script>
+        async function removeItem(index) {
+            try {
+                const response = await fetch('/cart/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ index })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    location.reload();
+                }
+            } catch (err) {
+                console.error('Error:', err);
+            }
+        }
+    </script>
+</body>
+</html>
